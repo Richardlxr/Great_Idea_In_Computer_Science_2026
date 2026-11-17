@@ -7,3 +7,7 @@ dependencies = [
     "numpy>=2.5.4",
     "torch>=2.15.0",
 ]
+
+[tool.pyright]
+# Lets Pylance/pyright resolve `import my_attention` in advance/ (added to sys.path at runtime)
+extraPaths = ["basic/my_solution"]
