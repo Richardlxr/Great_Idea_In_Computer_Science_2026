@@ -1,0 +1,26 @@
+# Corpora, raw datasets, and processed binary datasets (copyrighted / large)
+data/
+*.jsonl
+*.jsonl.xz
+*.jsonl.gz
+*.parquet
+*.bin
+*.npy
+*.npz
+*.db
+
+# Training outputs, checkpoints, and model weights
+checkpoints/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Local environment, caches, and scratch files
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+advance/my_solution/playground.py
