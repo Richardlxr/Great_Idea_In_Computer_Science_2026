@@ -23,6 +23,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import csv
 from dataclasses import asdict, dataclass
+import gc
 import json
 import os
 from pathlib import Path
@@ -504,11 +505,12 @@ def iter_wdndev_books(jsonl_path: Path) -> Iterable[tuple[str, str, list[tuple[s
 
 
 def iter_ciweimao_books(parquet_path: Path) -> Iterable[tuple[str, str, list[tuple[str, str]]]]:
-    """Stream books from a ciweimao Parquet shard."""
+    """Stream books one at a time from a ciweimao Parquet shard (low RAM for 8 GB WSL)."""
+    import pyarrow as pa
     import pyarrow.parquet as pq
 
     pf = pq.ParquetFile(parquet_path)
-    for batch in pf.iter_batches(batch_size=16, columns=["data"]):
+    for batch in pf.iter_batches(batch_size=1, columns=["data"]):
         col = batch.column(0)
         for item in col.to_pylist():
             if not item:
@@ -530,7 +532,10 @@ def iter_ciweimao_books(parquet_path: Path) -> Iterable[tuple[str, str, list[tup
                 body = str(ch.get("toc_content", ""))
                 if body:
                     chapters.append((ct, body))
+            del obj, toc
             yield title, category, chapters
+        del batch, col
+        pa.default_memory_pool().release_unused()
 
 
 def process_one_raw_file(
@@ -575,17 +580,19 @@ def process_one_raw_file(
             )
             records.append(asdict(rec))
             if rec.status == "keep":
-                fout.write(
-                    json.dumps(
-                        {
-                            "book_id": book_id,
-                            "title": rec.title,
-                            "chapters": clean_chaps,
-                        },
-                        ensure_ascii=False,
-                    )
-                    + "\n"
+                json.dump(
+                    {
+                        "book_id": book_id,
+                        "title": rec.title,
+                        "chapters": clean_chaps,
+                    },
+                    fout,
+                    ensure_ascii=False,
                 )
+                fout.write("\n")
+            del clean_chaps, raw_chaps
+            if book_seq % 25 == 0:
+                gc.collect()
 
     os.replace(tmp_jsonl, out_jsonl)
     out_meta.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
@@ -748,16 +755,28 @@ def run_tokenize(args: argparse.Namespace) -> None:
     if not kept_pool:
         raise RuntimeError("No books passed the shuangwen filter! Consider lowering --min-shuang-score.")
 
-    # Rank by shuang_score descending so cap always keeps the purest power-fantasy books
+    # Rank by shuang_score descending so cap always keeps the purest power-fantasy books.
+    # When multiple sources are present, optional per-source cap keeps mainstream wdndev dominant.
     kept_pool.sort(key=lambda r: (-r["shuang_score"], -r["clean_chars"]))
+    present_sources = {r["source"] for r in kept_pool}
 
     selected: list[dict] = []
     acc_chars = 0
+    ciweimao_acc = 0
     for r in kept_pool:
         if args.max_chars > 0 and acc_chars >= args.max_chars and len(selected) >= 20:
             break
+        if (
+            len(present_sources) > 1
+            and r["source"] == "ciweimao"
+            and args.ciweimao_max_chars >= 0
+            and ciweimao_acc >= args.ciweimao_max_chars
+        ):
+            continue
         selected.append(r)
         acc_chars += r["clean_chars"]
+        if r["source"] == "ciweimao":
+            ciweimao_acc += r["clean_chars"]
 
     # Deterministic book-level split (val/test sampled uniformly from the selected top pool)
     rng = random.Random(args.seed)
@@ -1053,7 +1072,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["wdndev", "ciweimao"],
         default=["wdndev", "ciweimao"],
     )
-    p.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 4) - 1)))
+    p.add_argument("--workers", type=int, default=max(1, min(4, (os.cpu_count() or 4) // 2)))
     p.add_argument("--force", action="store_true", help="Re-scan shards even if .done marker exists.")
     p.add_argument("--min-book-chapters", type=int, default=15)
     p.add_argument("--min-book-chars", type=int, default=50_000)
@@ -1064,6 +1083,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=4_000_000_000,
         help="Cap selected corpus size (default 4.0B chars ≈ 8.0 GB uint16; keeps top shuangwen).",
+    )
+    p.add_argument(
+        "--ciweimao-max-chars",
+        type=int,
+        default=800_000_000,
+        help="Cap ciweimao share when mixed with wdndev (default 0.8B chars ≈ 20%%; -1 disables cap).",
     )
     p.add_argument("--val-chars", type=int, default=20_000_000)
     p.add_argument("--test-chars", type=int, default=20_000_000)
