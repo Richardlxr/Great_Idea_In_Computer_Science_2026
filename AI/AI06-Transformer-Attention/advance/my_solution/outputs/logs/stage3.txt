@@ -1,0 +1,60 @@
+== 1. my_layer_norm vs nn.LayerNorm ==
+输入 X：  均值范围 [1.770, 5.053]，标准差范围 [4.465, 5.832]
+输出 Y：  均值绝对值最大 9.71e-17，标准差范围 [1.000000, 1.000000]
+vs nn.LayerNorm：max|ΔY| = 8.88e-16  pass = True
+
+== 2. MultiHeadAttention(nn.Module) vs nn.MultiheadAttention ==
+  n  causal    max|ΔA|  max|Δout|  pass
+  1   False   0.00e+00   0.00e+00  True
+  1    True   0.00e+00   0.00e+00  True
+  2   False   5.55e-16   9.99e-16  True
+  2    True   5.55e-16   9.99e-16  True
+  8   False   3.33e-16   6.66e-16  True
+  8    True   2.22e-16   5.55e-16  True
+全部通过
+
+== 3. FeedForward 逐位置独立性（只改位置 3，其余位置不能变）==
+输入形状 (2, 8, 32) -> 隐藏层 (2, 8, 128) -> 输出形状 (2, 8, 32)
+位置 3 输出最大变化:     3.5262
+其余 7 个位置最大变化:   0.00e+00  pass = True
+
+== 4. Pre-Norm TransformerBlock 逐层形状（B=2, n=8, d_model=32, h=4, d_ff=128）==
+X_tok                        (2, 8, 32)     token 向量输入
+pe = sinusoidal_pos_encoding (8, 32)        位置向量，自动广播到 batch 维
+X = X_tok + pe               (2, 8, 32)     加入位置信息
+ln1(X)                       (2, 8, 32)     Pre-Norm：先归一化再进注意力
+A (attn weights)             (2, 4, 8, 8)   4 个头，每个头 n×n
+attn_out                     (2, 8, 32)     多头输出，回到 d_model
+Y = X + attn_out             (2, 8, 32)     第 1 个残差连接
+ln2(Y)                       (2, 8, 32)     Pre-Norm：先归一化再进 FFN
+ffn_h = ReLU(fc1(ln2(Y)))    (2, 8, 128)    扩宽到 d_ff = 128
+ffn_out = fc2(ffn_h)         (2, 8, 32)     压回 d_model
+Z = Y + ffn_out              (2, 8, 32)     第 2 个残差连接（Block 输出）
+手写逐步 vs blk(X)：max|ΔZ| = 0.00e+00  pass = True
+
+-- 多长度形状与因果性检查（只改最后一个位置，前面位置在 causal=True 下必须不变）--
+  n      out_shape     causal前缀变化        无掩码前缀变化  pass
+  1     (2, 1, 32)       0.00e+00       0.00e+00  True
+  2     (2, 2, 32)       0.00e+00       6.28e-01  True
+  8     (2, 8, 32)       0.00e+00       1.75e-01  True
+全部通过
+
+-- dropout=0.1 时 train() 与 eval() 的区别 --
+train() 连续跑两次：max|ΔZ| = 0.9831（dropout 随机清零，结果会抖）
+eval()  连续跑两次：max|ΔZ| = 0.00e+00（关闭 dropout，确定可复现）
+
+== 5. 叠 12 层对比：Pre-Norm vs Post-Norm vs 拿掉 LayerNorm vs 拿掉残差 ==
+变体                            第0层std    第4层std    第8层std    第12层std       第12层与X余弦
+Pre-Norm（完整，本项目）             1.141     1.294     1.519      1.618         0.7280
+Post-Norm（原论文顺序）             1.141     1.001     1.001      1.001         0.4482
+拿掉 LayerNorm（只留残差）           1.141     1.551     2.377      3.418         0.3293
+拿掉残差（只留 LayerNorm）           1.141     0.226     0.202      0.268        -0.2299
+对比图已保存: advance/my_solution/outputs/figures/stage3_12layer_ln_residual_ablation.png
+
+== 6. 正弦位置编码（max_len=64, d_model=32）==
+形状: (64, 32)，取值范围: [-1.0000, 1.0000]
+每个位置向量的模长范围: [4.0000, 4.0000]（理论值 √(d_model/2) = 4.0000）
+相距 k=3 的任意两位置点积 PE[i]·PE[i+3] = 12.272398，所有 i 的最大极差 = 1.07e-14
+相邻位置余弦相似度 cos(PE[0], PE[1]) = 0.9571，相距 10 步 cos(PE[0], PE[10]) = 0.6287
+位置编码图已保存: advance/my_solution/outputs/figures/stage3_sinusoidal_pos_encoding.png
+

@@ -1,0 +1,19 @@
+== 单头对拍：PyTorch(attn.py) vs NumPy(basic) ==
+  n  causal    max|ΔA|    max|ΔO|  pass
+  1   False   0.00e+00   0.00e+00  True
+  1    True   0.00e+00   0.00e+00  True
+  2   False   0.00e+00   0.00e+00  True
+  2    True   0.00e+00   0.00e+00  True
+  8   False   1.11e-16   2.22e-16  True
+  8    True   1.11e-16   4.44e-16  True
+全部通过
+
+== 交叉注意力：3 个目标位置读 5 个源位置 ==
+Q.shape = torch.Size([3, 8])
+K.shape = torch.Size([5, 8])
+V.shape = torch.Size([5, 8])
+S.shape = torch.Size([3, 5])
+A.shape = torch.Size([3, 5])
+O.shape = torch.Size([3, 8])
+A 每行和 = tensor([1.000000, 1.000000, 1.000000], dtype=torch.float64)
+np_attn.attention 报错： Q, K 必须形状相同

@@ -1,0 +1,62 @@
+== 1. 形状表（B=2, n=8, d_model=32, h=4, d_head=8）==
+X                            (2, 8, 32)     输入
+X @ W_Q                      (2, 8, 32)     4 个头的 Q 并排放在最后一维
+Q = split_heads(X @ W_Q)     (2, 4, 8, 8)   K、V 同形
+S = Q Kᵀ / √d_head           (2, 4, 8, 8)   每个头一张 n×n 打分表
+blocked = causal_blocked(n)  (8, 8)         自动广播到 (B, h, n, n)
+A = softmax(S)               (2, 4, 8, 8)   
+O = A V                      (2, 4, 8, 8)   每个头各自的输出
+merge_heads(O)               (2, 8, 32)     4 个头拼回 d_model
+out = merge_heads(O) @ W_O   (2, 8, 32)     和 X 同形，阶段 3 才能做残差 X + out
+
+== 2. 多头（一次算完） vs 逐头循环（阶段 1 的单头 × 4）==
+  n  causal    max|ΔA|  max|Δout|  pass
+  1   False   0.00e+00   0.00e+00  True
+  1    True   0.00e+00   0.00e+00  True
+  2   False   1.67e-16   4.44e-16  True
+  2    True   1.67e-16   4.44e-16  True
+  8   False   2.50e-16   8.88e-16  True
+  8    True   2.78e-16   6.66e-16  True
+全部通过
+
+== 3. 单头核心 attention（加了 B、h 两维） vs F.scaled_dot_product_attention ==
+   注意：SDPA 的布尔掩码 True = 可以看，所以传 ~blocked
+  n  causal    max|ΔO|  pass
+  1   False   0.00e+00  True
+  1    True   0.00e+00  True
+  2   False   4.44e-16  True
+  2    True   2.22e-16  True
+  8   False   6.66e-16  True
+  8    True   6.66e-16  True
+全部通过
+
+== 4. multi_head_attention vs nn.MultiheadAttention ==
+   注意：nn.MultiheadAttention 的 attn_mask True = 屏蔽，和我们的 blocked 一样
+  n  causal    max|ΔA|  max|Δout|  pass
+  1   False   0.00e+00   0.00e+00  True
+  1    True   0.00e+00   0.00e+00  True
+  2   False   5.55e-16   9.99e-16  True
+  2    True   5.55e-16   9.99e-16  True
+  8   False   3.33e-16   6.66e-16  True
+  8    True   2.22e-16   5.55e-16  True
+全部通过
+
+== 5. padding 掩码：B=2, n=8，第 0 条真实长度 8，第 1 条真实长度 5 ==
+右侧补齐 key_pad[1] = [0, 0, 0, 0, 0, 1, 1, 1]
+blocked = causal | padding 的形状: (2, 1, 8, 8)
+第 1 条：所有头、所有行落在补齐位上的最大权重: 0.0
+A 里 nan 的个数: 0
+vs nn.MultiheadAttention(key_padding_mask)：max|ΔA| = 2.22e-16，max|Δout| = 5.55e-16
+左侧补齐 key_pad[1] = [1, 1, 1, 0, 0, 0, 0, 0]
+左侧补齐 + 因果：出现 nan 的行（第 1 条、第 0 个头）: [0, 1, 2]
+
+== 6. 拿掉多头会怎样：同一个 X（第 0 条，n=8，无掩码）==
+4 个不同的头：两两之间 A 的最大差异     = 0.765
+复制同一组权重的 4 个头：两两最大差异   = 0.000
+头 0：每个位置最看重的位置 argmax = [3, 2, 1, 1, 0, 0, 3, 0]
+头 1：每个位置最看重的位置 argmax = [1, 2, 1, 0, 3, 6, 4, 4]
+头 2：每个位置最看重的位置 argmax = [4, 6, 4, 4, 4, 7, 2, 0]
+头 3：每个位置最看重的位置 argmax = [0, 1, 2, 6, 2, 5, 1, 4]
+单头(d_head=32)：argmax              = [3, 1, 1, 1, 3, 7, 4, 4]
+热力图已保存: advance/my_solution/outputs/figures/stage2_multi_head_attention_heatmaps.png
+

@@ -10,6 +10,7 @@ import torch
 D_MODEL = 32
 N_HEADS = 4
 D_HEAD = D_MODEL // N_HEADS  # 8
+D_FF = 4 * D_MODEL  # 128（阶段 3：FFN 隐藏层宽度，沿用原论文 4×d_model）
 LENGTHS = (1, 2, 8)
 TOL = 1e-6
 DTYPE = torch.float64
@@ -40,3 +41,23 @@ def make_x(n, d_model=D_MODEL, seed=SEED_X):
     """固定的输入 X:(n, d_model)，只由 seed 和 n 决定"""
     g = torch.Generator().manual_seed(seed)
     return torch.randn(n, d_model, generator=g, dtype=DTYPE)
+
+
+# ---- 阶段 2 新增 ----
+
+
+def make_mha_weights(d_model=D_MODEL, seed=SEED_W):
+    """多头用的 W_Q, W_K, W_V, W_O，都是 (d_model, d_model)，乘 1/sqrt(d_model)。
+    生成顺序固定为 Q、K、V、O。所有头的投影拼在一起：第 h 个头用第 h*D_HEAD 到 (h+1)*D_HEAD 列"""
+    g = torch.Generator().manual_seed(seed)
+    scale = d_model ** -0.5
+    return tuple(
+        torch.randn(d_model, d_model, generator=g, dtype=DTYPE) * scale
+        for _ in range(4)
+    )
+
+
+def make_batch(B, n, d_model=D_MODEL, seed=SEED_X):
+    """固定的一批输入 X:(B, n, d_model)。第 0 条和 make_x(n) 完全相同"""
+    g = torch.Generator().manual_seed(seed)
+    return torch.randn(B, n, d_model, generator=g, dtype=DTYPE)

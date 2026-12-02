@@ -9,5 +9,5 @@ dependencies = [
 ]
 
 [tool.pyright]
-# Lets Pylance/pyright resolve `import my_attention` in advance/ (added to sys.path at runtime)
-extraPaths = ["basic/my_solution"]
+# Lets Pylance/pyright resolve `import my_attention` and `from core import ...`
+extraPaths = ["basic/my_solution", "advance/my_solution"]
