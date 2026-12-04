@@ -1,114 +1,142 @@
 <mxfile host="drawio">
-  <diagram name="stage1" id="stage1">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="830" math="0" shadow="0">
+  <diagram name="transformer-prenorm" id="transformer-prenorm">
+    <mxGraphModel dx="1000" dy="1060" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="820" pageHeight="1040" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
 
-        <mxCell id="encBox" value="&lt;b&gt;编码器 Encoder&lt;/b&gt;&lt;br&gt;× N（原论文 N = 6）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#6c8ebf;verticalAlign=bottom;align=left;spacingLeft=10;spacingBottom=6;arcSize=4;" vertex="1" parent="1">
-          <mxGeometry x="20" y="230" width="320" height="370" as="geometry"/>
-        </mxCell>
-        <mxCell id="decBox" value="&lt;b&gt;解码器 Decoder&lt;/b&gt;&lt;br&gt;× N（原论文 N = 6）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#6c8ebf;verticalAlign=bottom;align=left;spacingLeft=10;spacingBottom=6;arcSize=3;" vertex="1" parent="1">
-          <mxGeometry x="440" y="125" width="340" height="475" as="geometry"/>
+        <!-- Top Title Banner -->
+        <mxCell id="banner" value="&lt;b&gt;Transformer 结构终稿（本项目采用 Pre-Norm 顺序）&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot; color=&quot;#475569&quot;&gt;Pre-Norm：x = x + Sublayer(LayerNorm(x))，塔顶接 Final LayerNorm（原论文为 Post-Norm：LN(x + Sublayer(x))）&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef5ff;strokeColor=#bfdbfe;fontColor=#0f2544;arcSize=18;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="760" height="50" as="geometry"/>
         </mxCell>
 
-        <mxCell id="srcIn" value="英文整句 &lt;i&gt;I love you&lt;/i&gt;&lt;br&gt;（n_src 个词，一开始就完整给出）" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="60" y="765" width="260" height="40" as="geometry"/>
+        <!-- Encoder & Decoder Outer Dashed Boxes -->
+        <mxCell id="encBox" value="&lt;b&gt;编码器 Encoder&lt;/b&gt;&lt;br&gt;× N（Pre-Norm 块）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#6c8ebf;verticalAlign=bottom;align=left;spacingLeft=10;spacingBottom=6;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="30" y="382" width="320" height="408" as="geometry"/>
         </mxCell>
-        <mxCell id="encEmb" value="Input Embedding（阶段 3、5）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="60" y="710" width="260" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="encPE" value="+ Positional Encoding（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="60" y="660" width="260" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="encAtt" value="&lt;b&gt;① 编码器自注意力&lt;/b&gt;&lt;br&gt;Q、K、V ← 英文句&lt;br&gt;掩码：无&lt;br&gt;A: n_src × n_src" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="60" y="405" width="260" height="90" as="geometry"/>
-        </mxCell>
-        <mxCell id="encAN1" value="Add &amp;amp; Norm（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="60" y="355" width="260" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="encFF" value="Feed Forward（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="60" y="300" width="260" height="40" as="geometry"/>
-        </mxCell>
-        <mxCell id="encAN2" value="Add &amp;amp; Norm（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="60" y="250" width="260" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="memory" value="&lt;b&gt;memory&lt;/b&gt;（编码器最后一层输出）&lt;br&gt;n_src × d_model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="80" y="150" width="220" height="44" as="geometry"/>
+        <mxCell id="decBox" value="&lt;b&gt;解码器 Decoder&lt;/b&gt;&lt;br&gt;× N（Pre-Norm 块；GPT = 只留此塔并去掉 ③）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#6c8ebf;verticalAlign=bottom;align=left;spacingLeft=10;spacingBottom=6;arcSize=2;" vertex="1" parent="1">
+          <mxGeometry x="440" y="210" width="350" height="580" as="geometry"/>
         </mxCell>
 
-        <mxCell id="tgtIn" value="已生成的德文 &lt;i&gt;&amp;lt;bos&amp;gt; Ich liebe&lt;/i&gt;&lt;br&gt;（n_tgt 个词，一个一个生成）" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="480" y="765" width="280" height="40" as="geometry"/>
+        <!-- Encoder Stack (bottom to top) -->
+        <mxCell id="srcIn" value="英文整句 &lt;i&gt;I love you&lt;/i&gt;&lt;br&gt;（n_src 个词，一开始就完整给出）" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="60" y="965" width="260" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="decEmb" value="Output Embedding（阶段 3、5）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="480" y="710" width="280" height="34" as="geometry"/>
+        <mxCell id="encEmb" value="Input Embedding" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="910" width="260" height="32" as="geometry"/>
         </mxCell>
-        <mxCell id="decPE" value="+ Positional Encoding（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="480" y="660" width="280" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="decSelf" value="&lt;b&gt;② 解码器自注意力（Masked）&lt;/b&gt;&lt;br&gt;Q、K、V ← 德文前缀&lt;br&gt;掩码：&lt;b&gt;因果&lt;/b&gt;（blocked = triu(1)）&lt;br&gt;A: n_tgt × n_tgt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="480" y="470" width="280" height="90" as="geometry"/>
-        </mxCell>
-        <mxCell id="decAN1" value="Add &amp;amp; Norm（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="480" y="420" width="280" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="decCross" value="&lt;b&gt;③ 交叉注意力&lt;/b&gt;&lt;br&gt;Q ← 解码器（德文）&lt;br&gt;K、V ← memory（英文）&lt;br&gt;掩码：无&lt;br&gt;A: &lt;b&gt;n_tgt × n_src&lt;/b&gt;（不是方阵）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-          <mxGeometry x="480" y="300" width="280" height="100" as="geometry"/>
-        </mxCell>
-        <mxCell id="decAN2" value="Add &amp;amp; Norm（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="480" y="250" width="280" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="decFF" value="Feed Forward（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="480" y="195" width="280" height="40" as="geometry"/>
-        </mxCell>
-        <mxCell id="decAN3" value="Add &amp;amp; Norm（阶段 3）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="480" y="145" width="280" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="head" value="Linear + Softmax（阶段 5）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="480" y="60" width="280" height="40" as="geometry"/>
-        </mxCell>
-        <mxCell id="out" value="下一个德文词的概率（如 &lt;i&gt;dich&lt;/i&gt;）" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="480" y="10" width="280" height="30" as="geometry"/>
+        <mxCell id="encPE" value="+ Positional Encoding（正弦位置编码）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="858" width="260" height="32" as="geometry"/>
         </mxCell>
 
-        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="srcIn" target="encEmb"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="encEmb" target="encPE"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" value="X: n_src × d_model" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="encPE" target="encAtt"><mxGeometry x="-0.64" relative="1" as="geometry"/></mxCell>
-        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="encAtt" target="encAN1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="encAN1" target="encFF"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="encFF" target="encAN2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="encAN2" target="memory"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="encLN1" value="&lt;b&gt;LayerNorm&lt;/b&gt;（Pre-Norm：先归一化）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#0d9488;fontColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="60" y="708" width="260" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="encAtt" value="&lt;b&gt;① 编码器多头自注意力&lt;/b&gt;&lt;br&gt;Q、K、V ← 英文句 | 掩码：无&lt;br&gt;A: n_src × n_src" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#0f2544;" vertex="1" parent="1">
+          <mxGeometry x="60" y="616" width="260" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="encAdd1" value="+ 残差连接（Y = X + Attn）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="568" width="260" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="encLN2" value="&lt;b&gt;LayerNorm&lt;/b&gt;（Pre-Norm：先归一化）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#0d9488;fontColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="60" y="514" width="260" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="encFF" value="&lt;b&gt;Feed Forward (FFN)&lt;/b&gt;&lt;br&gt;逐位置升维激活再降维" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="60" y="446" width="260" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="encAdd2" value="+ 残差连接（Z = Y + FFN）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="398" width="260" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="encFinalLN" value="&lt;b&gt;Final LayerNorm&lt;/b&gt;（Pre-Norm 塔顶）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#0d9488;fontColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="60" y="294" width="260" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="memory" value="&lt;b&gt;memory&lt;/b&gt;（编码器最终输出）&lt;br&gt;n_src × d_model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#0f2544;" vertex="1" parent="1">
+          <mxGeometry x="75" y="224" width="230" height="46" as="geometry"/>
+        </mxCell>
+
+        <!-- Decoder Stack (bottom to top) -->
+        <mxCell id="tgtIn" value="已生成的德文 &lt;i&gt;&amp;lt;bos&amp;gt; Ich liebe&lt;/i&gt;&lt;br&gt;（n_tgt 个词，逐词生成）" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="475" y="965" width="280" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="decEmb" value="Output Embedding" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="475" y="910" width="280" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="decPE" value="+ Positional Encoding（正弦 / 可学习位置）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="475" y="858" width="280" height="32" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="decLN1" value="&lt;b&gt;LayerNorm&lt;/b&gt;（Pre-Norm）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#0d9488;fontColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="475" y="708" width="280" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="decSelf" value="&lt;b&gt;② 解码器多头自注意力（Masked）&lt;/b&gt;&lt;br&gt;Q、K、V ← 前缀 | 掩码：&lt;b&gt;因果 triu(1)&lt;/b&gt;&lt;br&gt;A: n_tgt × n_tgt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#0f2544;" vertex="1" parent="1">
+          <mxGeometry x="475" y="616" width="280" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="decAdd1" value="+ 残差连接（Residual）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="475" y="568" width="280" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="decLN2" value="&lt;b&gt;LayerNorm&lt;/b&gt;（Pre-Norm）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#0d9488;fontColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="475" y="520" width="280" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="decCross" value="&lt;b&gt;③ 多头交叉注意力&lt;/b&gt;&lt;br&gt;Q ← 解码器 | K、V ← memory（英文）&lt;br&gt;掩码：无 | A: &lt;b&gt;n_tgt × n_src&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#0f2544;" vertex="1" parent="1">
+          <mxGeometry x="475" y="422" width="280" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="decAdd2" value="+ 残差连接（Residual）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="475" y="374" width="280" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="decLN3" value="&lt;b&gt;LayerNorm&lt;/b&gt;（Pre-Norm）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#0d9488;fontColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="475" y="324" width="280" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="decFF" value="&lt;b&gt;Feed Forward (FFN)&lt;/b&gt;&lt;br&gt;逐位置升维激活再降维" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="475" y="262" width="280" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="decAdd3" value="+ 残差连接（Residual）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="475" y="220" width="280" height="26" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="decFinalLN" value="&lt;b&gt;Final LayerNorm&lt;/b&gt;（Pre-Norm 塔顶）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#0d9488;fontColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="475" y="164" width="280" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="head" value="&lt;b&gt;Linear + Softmax&lt;/b&gt;（LM Head，共享词表权重）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef5ff;strokeColor=#2563eb;fontColor=#0f2544;" vertex="1" parent="1">
+          <mxGeometry x="475" y="114" width="280" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="out" value="下一个词的概率分布（如 &lt;i&gt;dich&lt;/i&gt;）" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#0f2544;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="74" width="280" height="28" as="geometry"/>
+        </mxCell>
+
+        <!-- Encoder Edges -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="srcIn" target="encEmb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="encEmb" target="encPE"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="X: n_src × d_model" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;labelBackgroundColor=#ffffff;strokeColor=#475569;fontColor=#334155;" edge="1" parent="1" source="encPE" target="encLN1"><mxGeometry x="-0.55" relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="encLN1" target="encAtt"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="encAtt" target="encAdd1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="encAdd1" target="encLN2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="encLN2" target="encFF"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="encFF" target="encAdd2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="encAdd2" target="encFinalLN"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="encFinalLN" target="memory"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Cross-Attention K, V Edge -->
         <mxCell id="eMem" value="K、V" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#d79b00;strokeWidth=2;fontColor=#d79b00;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="memory" target="decCross"><mxGeometry relative="1" as="geometry"/></mxCell>
 
-        <mxCell id="d1" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="tgtIn" target="decEmb"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d2" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="decEmb" target="decPE"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d3" value="X: n_tgt × d_model" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="decPE" target="decSelf"><mxGeometry x="-0.4" relative="1" as="geometry"/></mxCell>
-        <mxCell id="d4" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="decSelf" target="decAN1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d5" value="Q" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="decAN1" target="decCross"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d6" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="decCross" target="decAN2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d7" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="decAN2" target="decFF"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d8" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="decFF" target="decAN3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d9" value="n_tgt × d_model" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="decAN3" target="head"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d10" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="head" target="out"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <mxCell id="legTitle" value="&lt;b&gt;图例与说明&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="820" y="125" width="320" height="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="legSelf" value="自注意力（阶段 1 已实现）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="820" y="160" width="320" height="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="legCross" value="交叉注意力（阶段 1 任务 6 已实现）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-          <mxGeometry x="820" y="200" width="320" height="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="legGray" value="其它零件：本阶段只认名字" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="820" y="240" width="320" height="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="legNotes" value="• 三种注意力公式完全相同：A = softmax(QKᵀ/√d_k)，O = AV；&lt;br&gt;&amp;nbsp;&amp;nbsp;区别只在 Q/K/V 从哪来、加什么掩码。&lt;br&gt;• 论文里每个注意力块都是 Multi-Head（阶段 2）。&lt;br&gt;• 只有 ② 需要因果掩码：德文是逐词生成的；&lt;br&gt;&amp;nbsp;&amp;nbsp;英文句一开始就完整给出，① ③ 不需要。&lt;br&gt;• Add &amp;amp; Norm 按原论文画（post-norm：LN(x + Sublayer(x))）；&lt;br&gt;&amp;nbsp;&amp;nbsp;本项目用 pre-norm：x + Sublayer(LN(x))，阶段 3 改图。&lt;br&gt;• 解码器每一层的 ③ 读的都是同一个 memory。&lt;br&gt;• 阶段 5 的 GPT = 只留右塔，并去掉 ③。" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="1">
-          <mxGeometry x="820" y="285" width="390" height="230" as="geometry"/>
-        </mxCell>
-        <mxCell id="legFoot" value="阶段 1 初稿（阶段 3 补全，阶段 6 出终稿）" style="text;html=1;align=left;verticalAlign=middle;fontColor=#666666;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="820" y="560" width="320" height="30" as="geometry"/>
-        </mxCell>
+        <!-- Decoder Edges -->
+        <mxCell id="d1" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="tgtIn" target="decEmb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d2" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decEmb" target="decPE"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d3" value="X: n_tgt × d_model" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;labelBackgroundColor=#ffffff;strokeColor=#475569;fontColor=#334155;" edge="1" parent="1" source="decPE" target="decLN1"><mxGeometry x="-0.55" relative="1" as="geometry"/></mxCell>
+        <mxCell id="d4" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decLN1" target="decSelf"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d5" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decSelf" target="decAdd1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d6" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decAdd1" target="decLN2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d7" value="Q" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;fontStyle=1;labelBackgroundColor=#ffffff;strokeColor=#475569;" edge="1" parent="1" source="decLN2" target="decCross"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d8" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decCross" target="decAdd2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d9" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decAdd2" target="decLN3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d10" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decLN3" target="decFF"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d11" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decFF" target="decAdd3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d12" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decAdd3" target="decFinalLN"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d13" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="decFinalLN" target="head"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d14" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#475569;" edge="1" parent="1" source="head" target="out"><mxGeometry relative="1" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

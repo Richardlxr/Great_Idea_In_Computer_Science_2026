@@ -135,21 +135,25 @@ uv run python advance/my_solution/scripts/run_checks.py stage4
 
 | 路径 | 内容说明 |
 | --- | --- |
-| `outputs/figures/stage1_transformer_architecture.png` | 原始 Transformer 编码器-解码器结构图（源文件 `.drawio` 同目录） |
+| `outputs/figures/stage1_transformer_architecture.png` | Transformer 结构终稿（已去掉多余图例并标明 Pre-Norm 顺序，源文件 `.drawio` 同目录） |
 | `outputs/figures/stage2_multi_head_attention_heatmaps.png` | 同一输入、随机权重下 4 个头与单头的注意力权重热力图对比 |
 | `outputs/figures/stage3_sinusoidal_pos_encoding.png` | 64×32 正弦位置编码矩阵（左）与前 32 位置余弦相似度矩阵（右） |
 | `outputs/figures/stage3_12layer_ln_residual_ablation.png` | 叠 12 层对比：Pre-Norm vs Post-Norm vs 拿掉 LayerNorm vs 拿掉残差 |
 | `outputs/figures/stage4_intervention_heatmaps.png` | 阶段 4 干预实验：2×2（有/无位置 × 有/无因果）注意力权重热力图（`n=8`） |
 | `outputs/figures/stage4_error_summary.png` | 阶段 4 干预实验：2×2 误差与并行/逐前缀误差对数汇总图 |
+| `outputs/figures/stage5_scaling_curve.png` | 阶段 5 缩放实测：S / M / XL 预训练验证损失曲线与 5 阶段最终困惑度 PPL 对比 |
+| `outputs/figures/stage5_trained_vs_random_attn.png` | 阶段 5 训练前后注意力对比：CharGPT-XL 随机权重 vs 涌现出的组词 / 主角追踪 / 引号配对头 |
 | `docs/assets/stage3_pos_encoding_vs_onehot_cosine.png` | 笔记插图：正弦位置编码与标准基向量的相对距离余弦相似度对比 |
 
 ---
 
-## 5. 当前进度与提交状态（2026-12-02）
+## 5. 当前进度与提交状态（2026-12-04 · 全部完成）
+
+> 最终提交总报告与 G1–G7 验收清单请直接查阅：**[REPORT.md](REPORT.md)**
 
 | 阶段 / Goal | 状态 | 已有产物 | 还差什么 |
 | --- | :---: | --- | --- |
-| **阶段 1–3（G1–G4）** | ✅ 已完成 | `core/` 全套接口、`main.py`、`stage1~3.txt`、`stage1~3_*.png` | 终稿结构图补注 Pre-Norm |
+| **阶段 1–3（G1–G4）** | ✅ 已完成 | `core/` 全套接口、`main.py`、`stage1~3.txt`、`stage1~3_*.png`（结构图已标明 Pre-Norm） | 无 |
 | **阶段 4（G5）** | ✅ 已完成 | `scripts/exp_interventions.py`、`stage4.txt`、`stage4_*.png` | 无（已全部 `pass=True`） |
-| **阶段 5（G6-A）** | 🔄 训练中 | 40 亿字清洗数据集、`charlm/{gpt,train,sample}.py`、S（`val_loss=3.1603`）与 M（`2.8478`）已训完并存 `pc-wsl` | 等待 Google Colab L4 上 XL（+ 退火 + 8 题材 SFT）跑完后画规模曲线与对比注意力图 |
-| **阶段 6（G7）** | ⏳ 待整理 | 第 1 篇阅读笔记、中期汇报 PPT | 第 2 篇阅读笔记、最终报告、终版 presentation |
+| **阶段 5（G6-A）** | ✅ 已完成 | S（`PPL 23.58`）/ M（`17.25`）/ XL（`10.76`）/ 退火（`10.83`）/ 8 题材 SFT（`9.50`）全收官，`stage5.txt`、`stage5_scaling_curve.png`、`stage5_trained_vs_random_attn.png` | 无（bf16 权重全部归档在 `pc-wsl:~/lxr/ai06/runs/`，不入 git） |
+| **阶段 6（G7）** | ✅ 已完成 | 两篇正式阅读笔记（`docs/阅读笔记1~2`）、17 页终版汇报 PPT（`presentation/ai06-progress-pre.pptx`）、最终提交报告（`REPORT.md`） | 无（可直接提交） |

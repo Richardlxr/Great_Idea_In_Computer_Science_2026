@@ -18,29 +18,30 @@
   - 阶段 5a/5b：训练 GPT 并逐档放大（G6-A）
   - 阶段 6：报告和讲解（G7）
 
-## 当前进度（2026-12-02 晚）
+## 当前进度（2026-12-04 · 阶段 1–6 / G1–G7 全部完成）
 
 - **阶段 1–4（G1–G5）代码、对拍、干预实验、日志与图表已全部完成**：
-  - `advance/my_solution/` 已整理为清晰结构（详见 `advance/my_solution/README.md`）：
+  - `advance/my_solution/` 已整理为清晰结构（详见 `advance/my_solution/README.md` 与最终报告 `advance/my_solution/REPORT.md`）：
+    - `REPORT.md`：G1–G7 最终提交报告（含直接可提交材料总览、误差表、图表、实测生成与复现命令）
     - `main.py`：干净的端到端 Transformer 启动主函数（逐行中文注释，用于阅读数据流）
     - `core/`：核心接口库（`protocol.py`、`attn.py`、`block.py`、`model.py`）
     - `scripts/`：各阶段对拍与实验主脚本（`run_checks.py`、`check_single_head.py`、`check_multi_head.py`、`check_block.py`、`exp_interventions.py`）
-    - `docs/`：阅读笔记与阶段笔记（含 `docs/assets/`）
-    - `outputs/figures/` & `outputs/logs/`：全部规范命名图表与 `stage1~4.txt`
-    - `presentation/`：进度汇报 PPT（Mac 桌面另有 14 页新版）
+    - `docs/`：两篇正式阅读笔记（`阅读笔记1-AttentionIsAllYouNeed.md`、`阅读笔记2-DecoderOnlyGPT与训练实践.md`）与阶段笔记
+    - `outputs/figures/` & `outputs/logs/`：全部规范命名图表（含 Pre-Norm 结构图终稿）与 `stage1~5.txt`
+    - `presentation/`：17 页最终汇报 PPT（`ai06-progress-pre.pptx`）
     - `charlm/`：阶段 5 语料、模型与训练子项目
   - 阶段 3.5（玩具任务）已跳过，直接完成阶段 4（G5 干预实验：2×2 ±位置×±因果置换与修改未来、单层 Block 与 2 层 `MiniTransformer` 并行 vs 逐前缀对拍，全部 `pass=True`）。
   - 已完成阶段 5 代码阅读指南 `advance/tutorials/05-字符级GPT与训练代码阅读.md`。
-- **阶段 5（G6-A）训练进展（已由 `dalab` 切至 Google Colab L4，经 `pc-wsl` 监控与回收）**：
-  - **S 档（13.1M）已完成**（`pc-wsl:~/lxr/ai06/runs/gpt_S/`）：2,300 步 / 301.5M tokens，`train_loss=3.0883`，`val_loss=3.1603`（`val_ppl=23.58`），已导出 `model_bf16.pt`（30M）与 `samples_300chars.txt`。
-  - **M 档（28.5M）已完成**（`pc-wsl:~/lxr/ai06/runs/gpt_M/`）：4,600 步 / 602.9M tokens，`train_loss=2.7816`，`val_loss=2.8478`（`val_ppl=17.25`），已导出 `model_bf16.pt`（61M）与 `samples_300chars.txt`。
-  - **XL 档（208.1M）→ 退火微调 → 8 题材指令 SFT 正在 Google Colab NVIDIA L4 (23GB) 运行中**：
-    - `pc-wsl:~/lxr/ai06/runs/` 已部署 `keepalive_daemon.py`（后台保活）、`monitor_colab.sh`（状态监控）、`build_sft_dataset.py`、`sft_data/`（8 题材 `sft_train.jsonl` 5.1M / `sft_val.jsonl` 417K）与 `train_sft.py`。
-    - 查看实时进度：`ssh pc-wsl "bash ~/lxr/ai06/runs/monitor_colab.sh"`。
-  - **语料现状**：`pc-wsl:~/lxr/ai06/data/processed/` 保留完整 8.5 GiB `uint16` 数据集；原 `/mnt/d/web-novels-materials/`（72 GiB）及 `data/raw` 软链已清理。
-- **阶段 6（G7）待完成**：
-  - 等 Colab 上 XL / 退火 / SFT 完成后回收日志与权重，画规模曲线与随机 vs 训练后注意力热力图；
-  - 补注结构图终稿（标明 Pre-Norm）、写第 2 篇正式阅读笔记、整理最终报告与 presentation。
+- **阶段 5（G6-A）全部训练与分析已收官（产物全部回收至 `pc-wsl:~/lxr/ai06/runs/`，权重不入 git）**：
+  - **S 档（13.1M）**：2,300 步 / 301.5M tokens，`train_loss=3.0883`，`val_loss=3.1603`（`val_ppl=23.58`），`model_bf16.pt`（30M）。
+  - **M 档（28.5M）**：4,600 步 / 602.9M tokens，`train_loss=2.7816`，`val_loss=2.8478`（`val_ppl=17.25`），`model_bf16.pt`（61M）。
+  - **XL 档（208.1M）完整预训练**：15,000 步 / 3,932.2M tokens，`train_loss=2.1875`，`val_loss=2.3760`（**`val_ppl=10.76`**），`model_bf16.pt`（409M）。
+  - **XL 退火微调（`gpt_XL_cooldown`）**：高分爽文子集 1,500 步 / 393.2M tokens，`train_loss=2.0734`，通用 `val_loss=2.3826`（`val_ppl=10.83`），`model_bf16.pt`（409M）。
+  - **XL 8 题材指令 SFT（`gpt_XL_sft`）**：3,972 训练 / 320 验证，372 步，**`best val_loss=2.2512`（`val_ppl=9.50`）**，`model_bf16.pt`（409M）与 `samples_genres_300chars.txt`。
+  - **阶段 5 分析与图表已落盘**：`outputs/logs/stage5.txt`、`outputs/figures/stage5_scaling_curve.png`、`outputs/figures/stage5_trained_vs_random_attn.png`（256 头平均熵从随机 `2.16` 降至训练后 `1.14`，涌现前字组词/主角追踪/引号配对/Attention Sink 分工）。
+  - **语料现状**：`pc-wsl:~/lxr/ai06/data/processed/` 保留完整 8.5 GiB `uint16` 数据集；原 72 GiB 原始语料与 Colab 保活进程均已清理/停用。
+- **阶段 6（G7）全部完成**：
+  - 结构图终稿（`stage1_transformer_architecture.{drawio,png}`，去掉多余图例并标明 Pre-Norm）、第 2 篇阅读笔记（`docs/阅读笔记2-DecoderOnlyGPT与训练实践.md`）、最终提交报告（`REPORT.md`）与 17 页汇报 PPT（`presentation/ai06-progress-pre.pptx`）全部就绪。
 
 ## 怎么配合我（2026-12-02 更新）
 
@@ -68,10 +69,10 @@
   - 用 uv：`uv sync`、`uv run python advance/my_solution/xxx.py`。不要用 Miniconda base 的 `python3`。
   - `pyproject.toml` 的 `[tool.pyright] extraPaths = ["basic/my_solution", "advance/my_solution"]`。
 - **训练控制机 `ssh pc-wsl`**：Windows WSL（`/` 125 GiB 剩 ~71 GiB，`/mnt/d` 剩 ~486 GiB），RTX 4060 Ti 8GB。
-  - 工作区 `~/lxr/ai06/`：`repo/` 是只含 AI06 的 sparse clone，另有 `data/processed`（8.5 GiB 就绪训练集）、`runs/`（已回收 `gpt_S/`、`gpt_M/`，以及控制 Google Colab 训练的 `keepalive_daemon.py`、`monitor_colab.sh`、`train_sft.py`、`sft_data/` 等）。
+  - 工作区 `~/lxr/ai06/`：`repo/` 是只含 AI06 的 sparse clone，另有 `data/processed`（8.5 GiB 就绪训练集）、`runs/`（已完整回收 `gpt_S/`、`gpt_M/`、`gpt_XL/`、`gpt_XL_cooldown/`、`gpt_XL_sft/` 全部 bf16 权重、日志与样例，以及 `sft_data/`、`logs_colab/`、`logs_dalab/`）。
   - uv + Python 3.13（`~/.local/bin/uv`，非登录 shell 需加 PATH）；在 Linux 上 torch 是 CUDA 13 版本。
   - **本地 4060Ti 也在跑我另一个项目的 forestgrm 训练**，用之前先看一眼 `nvidia-smi`。
-- **云端训练机（Google Colab NVIDIA L4 23GB）**：通过 `pc-wsl` 上的 `colab` CLI（session `ai06_xl`）管理，当前正在跑 XL 预训练 → 退火 → 8 题材 SFT。
+- **云端训练机（Google Colab GPU）**：已完成 XL 预训练 → 退火 → 8 题材 SFT 全部流程并回收归档至 `pc-wsl`。
 - **代码同步**：Mac 上 commit + push 到我的 GitHub fork（公开仓库），WSL 上 `cd ~/lxr/ai06/repo && git pull --no-rebase --ff-only`（未 commit 时也可直接 `rsync` 同步代码文件）。
 
 ## 红线
